@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os 
 
+from pathlib import Path
 from dash import Dash
 
 from dashboard import callbacks, layout
@@ -21,6 +23,10 @@ def create_app(data_path=DEFAULT_CSV) -> Dash:
     callbacks.register(app, df)
     return app
 
+# Module-level app object: hosting platforms (Posit Connect Cloud, gunicorn) import app.py and look
+# for a variable named `app`. Set DATA_PATH to read the CSV from somewhere other than data/.
+app = create_app(os.environ.get("DATA_PATH", DEFAULT_CSV))
+server = app.server  # the underlying Flask server, for WSGI hosts
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -30,7 +36,8 @@ def main() -> None:
     parser.add_argument("--debug", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    create_app(args.data).run(host=args.host, port=args.port, debug=args.debug)
+    dash_app = app if Path(args.data) == Path(os.environ.get("DATA_PATH", DEFAULT_CSV)) else create_app(args.data)
+    dash_app.run(host=args.host, port=args.port, debug=args.debug)
 
 
 if __name__ == "__main__":
