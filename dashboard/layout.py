@@ -39,7 +39,7 @@ def section(id_: str, kicker: str, question: str, lead: str, hint: str, children
         *children,
     ], id=id_, className="section")
 
-TABS = [("Overview", "#overview"), ("Q1 Retention", "#q1"), ("Q2 Subscriptions", "#q2"), ("Q3 Policy", "#q3"), ("About & limitations", "#about")]
+TABS = [("Overview", "overview"), ("Q1 Skill Retention", "q1"), ("Q2 Paid/Unpaid Subscriptions", "q2"), ("Q3 AI-use Policy", "q3"), ("About & Limitations", "about")]
 
 def tab_bar() -> dcc.Tabs:
     return dcc.Tabs(
@@ -57,9 +57,9 @@ def header() -> html.Header:
                    className="subtitle"),
         ], className="title-block"),
         html.Div([
-            html.Strong("Prototype on synthetic data. "),
+            html.Strong("Prototype on synthetic data: "),
             "All 50,000 records come from a generated Kaggle dataset. Patterns show how the data was generated, "
-            "not how real students behave, so read every finding as a demonstration of what the dashboard "
+            "not how real students behave. So read every finding as a demonstration of what the dashboard "
             "could reveal with real data.",
         ], className="banner"),
     ], className="header")
@@ -73,12 +73,15 @@ def filter_bar() -> html.Div:
         ], className="filter")
 
     return html.Div([
-        html.Span("Filters apply to every chart", className="filter-title"),
-        dd("f-major", "major", "Major"),
-        dd("f-year", "year", "Year of study"),
-        dd("f-policy", "policy", "Institutional policy"),
-        html.Button("Reset all", id="reset", n_clicks=0, className="button"),
-        html.Span(id="filter-count", className="filter-count"),
+        html.H2("Filter student data by:", className="filter-title"),
+        html.Div([
+            dd("f-major", "major", "Major"),
+            dd("f-year", "year", "Year of study"),
+            dd("f-policy", "policy", "Institutional policy"),
+            html.Button("Reset all", id="reset", n_clicks=0, className="button"),
+            html.Span(id="filter-count", className="filter-count"),
+        ], className="filter-list"),
+        html.Span("Filters apply to every chart.", className="hint")
     ], className="filter-bar")
 
 
@@ -163,7 +166,7 @@ def q3() -> html.Section:
 def about(report: DataReport) -> html.Section:
     quality = "passed" if report.ok else "found issues (see console)"
     cards = [
-        ("Data", [
+        ("Dataset used", [
             "Kaggle, “Impact of AI on Students” (CC0): 50,000 synthetic student records, 16 fields.",
             f"Checks on load {quality}: {report.rows:,} rows, {report.missing_values} missing values, "
             f"{report.duplicate_ids} duplicate IDs, all numeric fields inside their documented ranges."
@@ -171,7 +174,7 @@ def about(report: DataReport) -> html.Section:
             "Preprocessing: readable category labels, natural order for ordinal fields, GPA change "
             "(post − pre), 5-hour usage bands, and Low/Medium/High usage levels (<5, 5–15, 15+ h).",
         ]),
-        ("What this cannot tell you", [
+        ("What this dashboard cannot tell you", [
             "Synthetic data: every pattern reflects the generator's rules, not real students.",
             "No causality: a one-time snapshot cannot show that AI use causes lower retention.",
             "Self-reported fields: prompt skill, anxiety and dependency are self-ratings.",
@@ -179,23 +182,17 @@ def about(report: DataReport) -> html.Section:
             "hover for n, and heatmap cells under 30 students are hidden.",
             "Averages hide spread: check the box plots and IQR bands before drawing conclusions.",
         ]),
-        ("Using it with real data", [
+        ("Using dashboard with real data", [
             "Replace data/ai_student_impact_dataset.csv with institutional survey data that uses the same "
             "16 columns and restart the app. Every chart, filter and interaction carries over.",
             "A real survey should add an objective skill assessment in place of self-rated retention, and a "
             "measure of how policies are enforced, not just what they say.",
         ]),
-        ("Design notes", [
-            "One colour per meaning: vermillion = direct answers, blue = paid, grey = free or context; "
-            "ordinal fields use single-hue ramps. All hues are colour-blind safe and directly labelled.",
-            "Bars and stacked bars start at zero; dumbbells and box plots are read by position.",
-            "Titles state the finding and update with the filters.",
-        ]),
     ]
     return html.Section([
         html.Div([html.Div("About", className="kicker"), html.H2("About & limitations")], className="section-head"),
         html.Div([html.Div([html.H3(t), html.Ul([html.Li(x) for x in items])], className="card text-card")
-                  for t, items in cards], className="grid-4"),
+                  for t, items in cards], className="grid-3"),
     ], id="about", className="section")
 
 
