@@ -25,10 +25,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# 2. Download the dataset from Kaggle and save it as data/ai_student_impact_dataset.csv
-#    https://www.kaggle.com/datasets/laveshjadon/ai-impact-on-students
-
-# 3. Start the dashboard, then open http://127.0.0.1:8050 in a browser
+# 3. Start the dashboard, then open http://127.0.0.1:8000 in a browser
 python app.py
 ```
 

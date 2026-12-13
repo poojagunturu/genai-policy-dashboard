@@ -39,10 +39,17 @@ def section(id_: str, kicker: str, question: str, lead: str, hint: str, children
         *children,
     ], id=id_, className="section")
 
+TABS = [("Overview", "#overview"), ("Q1 Retention", "#q1"), ("Q2 Subscriptions", "#q2"), ("Q3 Policy", "#q3"), ("About & limitations", "#about")]
+
+def tab_bar() -> dcc.Tabs:
+    return dcc.Tabs(
+        id="tabs", value=TABS[0][1], persistence=True, persistence_type="session", className="tabs", parent_className="tabs-parent", children=[
+            dcc.Tab(label=label, value=value, className="tab", selected_className="tab--selected") for label, value in TABS
+        ],
+    )
+
 
 def header() -> html.Header:
-    nav = [("Overview", "#overview"), ("Q1 Retention", "#q1"), ("Q2 Subscriptions", "#q2"),
-           ("Q3 Policy", "#q3"), ("About & limitations", "#about")]
     return html.Header([
         html.Div([
             html.H1("Gen AI Usage Trends to Inform AI Use Policy in Higher Education"),
@@ -55,7 +62,6 @@ def header() -> html.Header:
             "not how real students behave, so read every finding as a demonstration of what the dashboard "
             "could reveal with real data.",
         ], className="banner"),
-        html.Nav([html.A(label, href=href) for label, href in nav], className="nav"),
     ], className="header")
 
 
@@ -92,11 +98,11 @@ def overview() -> html.Section:
             html.Div(id="kpis", className="kpis"),
             html.Div([
                 graph("ov-hist", 340, "span-2"),
-                html.Div([
-                    html.H3("What you can do here"),
-                    html.Ul([html.Li([html.Strong(f"{k}: "), v]) for k, v in tasks]),
-                ], className="card text-card"),
-            ], className="grid-3"),
+                # html.Div([
+                #     html.H3("What you can do here"),
+                #     html.Ul([html.Li([html.Strong(f"{k}: "), v]) for k, v in tasks]),
+                # ], className="card text-card"),
+            ], className="grid-1"),
         ],
     )
 
@@ -198,7 +204,7 @@ def build(report: DataReport) -> html.Div:
         dcc.Store(id="q1-focus"),
         dcc.Store(id="q3-focus"),
         header(),
-        filter_bar(),
+        html.Div([tab_bar(), filter_bar()], className="sticky-top"),
         html.Main([overview(), q1(), q2(), q3(), about(report)]),
         html.Footer("Venkata Pooja Gunturu · Information Visualization (CS-GY 6313) · NYU · Fall 2026 · "
                     "Built with Python, Dash and Plotly", className="footer"),

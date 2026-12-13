@@ -1,4 +1,4 @@
-"""Run the dashboard:  python app.py  [--data PATH] [--port 8050] [--debug]"""
+"""Run the dashboard:  python app.py  [--data PATH] [--port 8000] [--debug]"""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from dashboard import callbacks, layout
 from dashboard.data import DEFAULT_CSV, load
 
 log = logging.getLogger("dashboard")
-
 
 def create_app(data_path=DEFAULT_CSV) -> Dash:
     df, report = load(data_path)
@@ -26,7 +25,7 @@ def create_app(data_path=DEFAULT_CSV) -> Dash:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", default=DEFAULT_CSV, help="path to ai_student_impact_dataset.csv")
-    parser.add_argument("--port", type=int, default=8050)
+    parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--debug", action="store_true")
     args = parser.parse_args()

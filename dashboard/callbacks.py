@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import pandas as pd
 from dash import Dash, Input, Output, State, ctx, html, no_update
 
 from .data import ORDERS, apply_filters
 from .figures import overview, q1, q2, q3
 from .theme import chart_text
+from .layout import TABS
 
+SECTION_IDS = json.dumps([section_id for _, section_id in TABS])
 FILTERS = [Input("f-major", "value"), Input("f-year", "value"), Input("f-policy", "value")]
 MEASURE_FIELDS = {"Weekly AI hours": "ai_hours", "Skill retention": "retention", "GPA change": "gpa_change"}
 
@@ -29,6 +32,18 @@ def register(app: Dash, df: pd.DataFrame) -> None:
 
     def filtered(majors, years, policies) -> pd.DataFrame:
         return apply_filters(df, majors, years, policies)
+
+    # ---- Tabs: show the selected section, hide the rest. Runs in the browser, so switching is instant.
+    # All sections stay in the page, so filters, focus clicks and toggles keep their state across tabs.
+    app.clientside_callback(
+        f"""
+        function(selected) {{
+            return {SECTION_IDS}.map(id => id === selected ? {{}} : {{display: "none"}});
+        }}
+        """,
+        [Output(section_id, "style") for _, section_id in TABS],
+        Input("tabs", "value"),
+    )
 
     @app.callback(Output("f-major", "value"), Output("f-year", "value"), Output("f-policy", "value"),
                   Output("q1-skill", "value"), Output("q2-usage", "value"),
