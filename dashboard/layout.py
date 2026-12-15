@@ -28,15 +28,15 @@ def radio(id_: str, options: list[str], value: str, label: str) -> html.Div:
     ], className="control")
 
 
-def section(id_: str, kicker: str, question: str, lead: str, hint: str, children: list) -> html.Section:
+def section(id_: str, kicker: str, question: str, lead: str, hint: str = "", children: list | None = None) -> html.Section:
     return html.Section([
         html.Div([
             html.Div(kicker, className="kicker"),
             html.H2(question),
             html.P(lead, id=f"{id_}-lead", className="lead"),
-            html.P(hint, className="hint"),
+            *([html.P(hint, className="hint")] if hint else []),
         ], className="section-head"),
-        *children,
+        *(children or []),
     ], id=id_, className="section")
 
 TABS = [("Overview", "overview"), ("Q1 Skill Retention", "q1"), ("Q2 Paid/Unpaid Subscriptions", "q2"), ("Q3 AI-use Policy", "q3"), ("About & Limitations", "about")]
@@ -101,10 +101,6 @@ def overview() -> html.Section:
             html.Div(id="kpis", className="kpis"),
             html.Div([
                 graph("ov-hist", 340, "span-2"),
-                # html.Div([
-                #     html.H3("What you can do here"),
-                #     html.Ul([html.Li([html.Strong(f"{k}: "), v]) for k, v in tasks]),
-                # ], className="card text-card"),
             ], className="grid-1"),
         ],
     )

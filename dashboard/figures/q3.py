@@ -40,13 +40,14 @@ def direct_answer_by_policy(df: pd.DataFrame, focus: str | None = None) -> go.Fi
         ((others["low"] <= by_policy.loc["Strict ban", "high"])
          & (by_policy.loc["Strict ban", "low"] <= others["high"])).all())
     if ci_overlap:
-        title = f"Under a strict ban, {ban:.0%} still rely mainly on direct answers, about the same as elsewhere"
+        finding = (f"Under a strict ban, {ban:.0%} still rely mainly on direct answers, "
+                   "about the same as under the other policies.")
     elif pd.notna(ban):
-        title = f"Under a strict ban, {ban:.0%} rely mainly on direct answers"
+        finding = f"Under a strict ban, {ban:.0%} rely mainly on direct answers."
     else:
-        title = "Share relying mainly on direct answers, by policy"
-    theme.titled(fig, title, "Share whose primary AI use is direct answers; bars start at 0, "
-                             "whiskers = 95% interval")
+        finding = ""
+    theme.titled(fig, "Share of students whose primary AI use is direct answers, by institutional policy",
+                 f"{finding} Whiskers = 95% interval; dotted line = all students.".strip())
     fig.update_yaxes(range=[0, top_value(t, overall)], tickformat=".0%", title=None)
     fig.update_xaxes(title=None, categoryorder="array", categoryarray=ORDERS["policy"],
                      tickvals=ORDERS["policy"], ticktext=[SHORT[p] for p in ORDERS["policy"]])
@@ -73,9 +74,10 @@ def use_case_mix_by_policy(df: pd.DataFrame) -> go.Figure:
             hovertemplate=f"%{{y}}: %{{x:.1%}} {uc.lower()}<extra></extra>",
         ))
     spread = t.groupby("use_case", observed=True)["share"].agg(lambda s: s.max() - s.min()).max()
-    theme.titled(fig, f"The mix of uses is nearly identical under every policy (no use case moves more than "
-                      f"{spread * 100:.1f} pts)" if spread < 0.03 else "How students use AI, by policy",
-                 "Primary use case, share of students; direct answers first so the segments line up")
+    theme.titled(fig, "Share of students by primary AI use case, per institutional policy",
+                 (f"The mix of uses is nearly identical under every policy: no use case moves more than "
+                  f"{spread * 100:.1f} percentage points. " if spread < 0.03 else "")
+                 + "Direct answers come first so the segments line up.")
     fig.update_layout(barmode="stack", bargap=0.4, legend=dict(traceorder="normal"))
     fig.update_xaxes(range=[0, 1], tickformat=".0%")
     fig.update_yaxes(title=None, categoryorder="array", categoryarray=ORDERS["policy"][::-1], showgrid=False)
@@ -115,10 +117,12 @@ def policy_box(df: pd.DataFrame, measure: str = "ai_hours", focus: str | None = 
                            "<extra></extra>"),
         ))
     med = q["50%"]
-    theme.titled(fig, f"{label.split(' (')[0]}: medians {med.min():.1f}–{med.max():.1f} across policies"
-                 if measure != "gpa_change" else
-                 f"GPA change: medians {med.min():+.2f} to {med.max():+.2f} across policies",
-                 "Box = middle 50%, whiskers = 5th–95th percentile, dashed = mean")
+    fmt = "{:+.2f}" if measure == "gpa_change" else "{:.1f}"
+    low, high = fmt.format(med.min()), fmt.format(med.max())
+    finding = (f"Medians are {low} under every policy." if low == high
+               else f"Medians range from {low} to {high} across policies.")
+    theme.titled(fig, f"{label} box plots per institutional policy",
+                 f"{finding} Box = middle 50%, whiskers = 5th–95th percentile, dashed = mean.")
     fig.update_yaxes(title=label, range=rng)
     fig.update_xaxes(title=None, categoryorder="array", categoryarray=ORDERS["policy"])
     return fig

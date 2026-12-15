@@ -33,9 +33,9 @@ def paid_share_by(df: pd.DataFrame, by: str = "major") -> go.Figure:
     fig.add_vline(x=overall, line=dict(color=theme.INK, dash="dot", width=1.5))
     shares = t[t["paid_label"] == "Paid"].set_index(by)["share"]
     label = "major" if by == "major" else "year of study"
-    theme.titled(fig, f"About {overall:.0%} of students pay, and it varies little by {label} "
-                      f"({shares.min():.0%}–{shares.max():.0%})",
-                 f"Share of students with a paid AI subscription; dotted line = all students ({overall:.0%})")
+    theme.titled(fig, f"Share of paid vs. free students by {label}",
+                 f"About {overall:.0%} of students pay for an AI subscription, and it varies little by {label} "
+                 f"({shares.min():.0%}–{shares.max():.0%}). Dotted line = all students.")
     fig.update_layout(barmode="stack", bargap=0.35)
     fig.update_xaxes(range=[0, 1], tickformat=".0%", title=None)
     fig.update_yaxes(title=None, categoryorder="array", categoryarray=ORDERS[by][::-1], showgrid=False)
@@ -62,12 +62,14 @@ def hours_density(df: pd.DataFrame) -> go.Figure:
         fig.add_vline(x=medians[group], line=dict(color=c, dash="dash", width=1.5))
     if len(medians) == 2:
         diff = medians["Paid"] - medians["Free"]
-        title = (f"Paid users spend more time with AI (median {medians['Paid']:.1f} vs. {medians['Free']:.1f} h/week)"
-                 if diff > 0.5 else
-                 f"Paid and free users spend similar time with AI (medians {medians['Paid']:.1f} vs. {medians['Free']:.1f} h)")
+        finding = (f"Paid users spend more time with AI (median {medians['Paid']:.1f} vs. "
+                   f"{medians['Free']:.1f} h/week)." if diff > 0.5 else
+                   f"Paid and free users spend similar time with AI (medians {medians['Paid']:.1f} vs. "
+                   f"{medians['Free']:.1f} h/week).")
     else:
-        title = "Weekly AI hours, paid vs. free"
-    theme.titled(fig, title, "Density of weekly GenAI hours; dashed line = median")
+        finding = ""
+    theme.titled(fig, "Distribution of weekly GenAI hours, paid vs. free students",
+                 f"{finding} Dashed lines = medians.".strip())
     fig.update_xaxes(title="Weekly GenAI hours", range=[0, 40])
     fig.update_yaxes(title="Share of students", showticklabels=False, rangemode="tozero")
     return fig
@@ -90,9 +92,10 @@ def use_case_gap(df: pd.DataFrame) -> go.Figure:
     fig.add_vline(x=0, line=dict(color=theme.INK, width=1))
     lim = max(2.0, float(t["gap"].abs().max()) * 1.4)
     top = t["gap"].idxmax()
-    theme.titled(fig, f"Paid users lean most toward {str(top).lower()} (+{t['gap'].max():.1f} pts)"
-                      if t["gap"].max() >= 1 else "Paid and free users use AI for the same things",
-                 "Share of paid minus share of free students, per use case (percentage points)")
+    theme.titled(fig, "Share of paid minus share of free students, per primary use case",
+                 f"Paid users lean most toward {str(top).lower()} (+{t['gap'].max():.1f} percentage points)."
+                 if t["gap"].max() >= 1 else
+                 "Paid and free users use AI for the same things (all gaps under 1 percentage point).")
     fig.update_xaxes(range=[-lim, lim], title="← more common among free · more common among paid →",
                      zeroline=False)
     fig.update_yaxes(title=None, showgrid=False)
@@ -115,9 +118,9 @@ def burnout_stacked(df: pd.DataFrame) -> go.Figure:
             hovertemplate=f"%{{y}}: %{{x:.1%}} {level.lower()} burnout risk<extra></extra>",
         ))
     high = t[t["burnout"] == "High"].set_index("paid_label")["share"]
-    theme.titled(fig, f"High burnout risk: {high.get('Paid', np.nan):.0%} of paid vs. "
-                      f"{high.get('Free', np.nan):.0%} of free users",
-                 "Burnout risk level, share of each group")
+    theme.titled(fig, "Burnout risk level, share of paid and free students",
+                 f"High burnout risk: {high.get('Paid', np.nan):.0%} of paid vs. "
+                 f"{high.get('Free', np.nan):.0%} of free users.")
     fig.update_layout(barmode="stack", bargap=0.45, legend=dict(traceorder="normal"))
     fig.update_xaxes(range=[0, 1], tickformat=".0%")
     fig.update_yaxes(title=None, categoryorder="array", categoryarray=GROUPS[::-1], showgrid=False)
@@ -135,9 +138,9 @@ def anxiety_distribution(df: pd.DataFrame) -> go.Figure:
         fig.add_trace(go.Bar(x=s["anxiety"], y=s["share"], name=group, marker_color=theme.PAID_COLORS[group],
                              hovertemplate=f"{group}: %{{y:.1%}} scored %{{x}}<extra></extra>"))
     means = df.groupby("paid_label", observed=True)["anxiety"].mean()
-    theme.titled(fig, f"Exam anxiety: mean {means.get('Paid', np.nan):.2f} (paid) vs. "
-                      f"{means.get('Free', np.nan):.2f} (free)",
-                 "Share of each group at each self-reported anxiety score")
+    theme.titled(fig, "Share of paid and free students at each exam-anxiety score (1–10)",
+                 f"Mean self-reported exam anxiety: {means.get('Paid', np.nan):.2f} for paid vs. "
+                 f"{means.get('Free', np.nan):.2f} for free users.")
     fig.update_layout(barmode="group", bargap=0.25, bargroupgap=0.05)
     fig.update_xaxes(title="Exam anxiety (1 = minimal, 10 = severe)", dtick=1, range=[0.4, 10.6])
     fig.update_yaxes(title=None, tickformat=".0%", rangemode="tozero")
@@ -193,12 +196,13 @@ def summary_dumbbell(df: pd.DataFrame) -> go.Figure:
                            font=dict(size=11, color=theme.MUTED))
         if not overlap and (diff > 0) == higher_better:
             better += 1
-    title = ("Paying does not go with better outcomes on any of these measures"
-             if better == 0 else f"Paid users do better on {better} of {len(METRICS)} measures")
+    finding = ("Paying does not go with better outcomes on any of these measures."
+               if better == 0 else f"Paid users do better on {better} of {len(METRICS)} measures.")
     fig.update_annotations(selector=dict(xref="paper"), font=dict(size=12, color=theme.INK),
                            xanchor="left", x=0, yshift=4)
     fig.update_xaxes(tickfont=dict(size=10, color=theme.MUTED))
     fig.update_layout(legend=dict(x=0.5, xanchor="center", y=1.06, yanchor="bottom"))
-    theme.titled(fig, title, "Mean per group with 95% interval, each on the measure's full scale. "
-                             "Dots that sit on top of each other mean no practical difference.")
+    theme.titled(fig, "Exam anxiety, high burnout risk, skill retention and GPA change: paid vs. free means",
+                 f"{finding} Dots show each group's mean with a 95% interval, on each measure's full scale; "
+                 "dots that sit on top of each other mean no practical difference.")
     return fig
