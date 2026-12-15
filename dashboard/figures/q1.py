@@ -54,14 +54,14 @@ def hours_vs_retention(df: pd.DataFrame, focus: str | None = None) -> go.Figure:
     ))
     first, last = t.iloc[0], t.iloc[-1]
     if abs(last["mean"] - first["mean"]) < 2:
-        headline = f"{label}: mean retention stays near {first['mean']:.0f} at every level of use"
+        headline = f"{label}: mean retention stays near {first['mean']:.0f} at every level of use."
     else:
         verb = "falls" if last["mean"] < first["mean"] else "rises"
         headline = (f"{label}: mean retention {verb} from {first['mean']:.0f} to {last['mean']:.0f} "
-                    f"as weekly use goes from {first['hours_band']} to {last['hours_band']} h")
-    theme.titled(fig, headline,
-                 "Grey = where students are (darker = more). Line = mean per 5-hour band; "
-                 "shaded band = middle 50% of students.")
+                    f"as weekly use goes from {first['hours_band']} to {last['hours_band']} h.")
+    theme.titled(fig, 
+                 "Mean skill retention per 5-hour band of weekly genAI usage hours",
+                 headline)
     fig.update_xaxes(title="Weekly GenAI hours", range=[0, 40])
     fig.update_yaxes(title="Skill retention (0–100)", range=[0, 100])
     fig.update_layout(legend=dict(y=1.02, yanchor="bottom", x=0))
@@ -90,8 +90,9 @@ def use_case_box(df: pd.DataFrame, focus: str | None = None) -> go.Figure:
                            f"<br>n = {int(row['count']):,}<extra></extra>"),
         ))
     spread = q["50%"].max() - q["50%"].min()
-    theme.titled(fig, f"Medians differ by {spread:.1f} points across use cases",
-                 "Box = middle 50%, whiskers = 5th–95th percentile, dashed = mean. Click a use case to focus.",
+    theme.titled(fig, 
+                 "Skill retention box plots per use case",
+                 f"Medians differ by {spread:.1f} points across use cases. Click a use case to focus.",
                  )
     fig.update_xaxes(title="Skill retention (0–100)", range=[0, 100])
     fig.update_yaxes(title=None, categoryorder="array", categoryarray=list(q.index), showgrid=False)
@@ -125,9 +126,9 @@ def interaction_heatmap(df: pd.DataFrame, focus: str | None = None) -> go.Figure
         idx = list(z.index).index(focus)
         fig.add_shape(type="rect", xref="paper", x0=0, x1=1, y0=idx - 0.5, y1=idx + 0.5,
                       line=dict(color=theme.INK, width=2.5), fillcolor="rgba(0,0,0,0)", layer="above")
-    theme.titled(fig, "Where retention falls: use case × weekly hours",
-                 f"Colour = mean retention vs. the overall mean ({overall:.1f}): "
-                 f"blue above, orange below. Blank = fewer than {MIN_CELL} students.")
+    theme.titled(fig, "Mean retention per use case × weekly hours",
+                 f"Overall mean retention = {overall:.1f}, values higher are blue and lower are orange. "
+                 f"Cells with fewer than {MIN_CELL} students are left blank.")
     fig.update_xaxes(title="Weekly GenAI hours", type="category")
     fig.update_yaxes(title=None, showgrid=False)
     return fig
@@ -162,11 +163,11 @@ def skill_small_multiples(df: pd.DataFrame) -> go.Figure:
                            showarrow=False, font=dict(color=c, size=12), xanchor="left")
     means = df.groupby("prompt_skill", observed=True)["retention"].mean()
     theme.titled(fig,
+                 f"Mean skill retention per 5-hour usage band per prompting skill level",
                  f"Advanced prompters retain more at every usage level "
-                 f"({means.get('Advanced', np.nan):.0f} vs. {means.get('Beginner', np.nan):.0f} for beginners)"
-                 if means.get("Advanced", 0) > means.get("Beginner", 0)
-                 else "Prompt skill and retention, by usage level",
-                 "Same trend repeated per skill level; dotted grey = all students; band = middle 50%.")
+                 f"({means.get('Advanced', np.nan):.0f} vs. {means.get('Beginner', np.nan):.0f} for beginners), "
+                 f"dotted grey = all students; band = middle 50%."
+                )
     fig.update_xaxes(range=[0, 40], title_text="Weekly GenAI hours")
     fig.update_yaxes(range=[0, 100])
     fig.update_yaxes(title_text="Skill retention", row=1, col=1)

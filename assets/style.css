@@ -82,7 +82,7 @@ body {
   gap: 14px;
   background: var(--card);
   border: 1px solid #ededeb;
-  border-radius: var(--radius);
+  /* border-radius: var(--radius); */
   padding: 16px;
 }
 
@@ -300,19 +300,24 @@ body {
 .kpi {
   background: var(--card);
   /* border-radius: var(--radius); */
-  padding: 14px 18px;
+  padding: 18px;
   border: 1px solid #ededeb;
+  text-align: center;
 }
 
 .kpi-value {
   font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding-bottom: 2px;
 }
 
 .kpi-label {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .footer {

@@ -96,7 +96,7 @@ def overview() -> html.Section:
         "overview", "Overview", "Who is in the data, and how much do they use AI?",
         "Most students use AI lightly; a thin tail uses it heavily. Keep that in mind when reading results "
         "for heavy users: they rest on far fewer students.",
-        "Hover any chart for exact values and sample sizes (n).",
+        "",
         [
             html.Div(id="kpis", className="kpis"),
             html.Div([
@@ -118,10 +118,10 @@ def q1() -> html.Section:
         [
             html.Div([
                 radio("q1-skill", ["All"] + ORDERS["prompt_skill"], "All", "Prompt skill"),
-                html.Div([html.Span("Focused use case: ", className="control-label"),
-                          html.Span("none", id="q1-focus-label", className="focus-chip"),
-                          html.Button("Clear", id="q1-clear", n_clicks=0, className="button small")],
-                         className="control"),
+                html.Div([html.Span("Focused use case: ", className="control-label"), 
+                          html.Div([html.Span("none", id="q1-focus-label", className="focus-chip"), 
+                                   html.Button("Clear", id="q1-clear", n_clicks=0, className="button small")])
+                        ], className="control"),
             ], className="controls"),
             html.Div([graph("q1-density", 440, "span-2"), graph("q1-box", 440)], className="grid-3"),
             html.Div([graph("q1-heatmap", 400)], className="grid-1"),

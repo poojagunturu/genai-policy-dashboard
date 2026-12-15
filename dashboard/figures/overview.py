@@ -34,8 +34,8 @@ def hours_histogram(df: pd.DataFrame) -> go.Figure:
     fig.add_vrect(x0=25, x1=40, fillcolor=theme.DIRECT, opacity=0.07, line_width=0,
                   annotation_text=f"heavy users (25+ h): {over25:.1%}", annotation_position="top left",
                   annotation_font=dict(size=11, color=theme.DIRECT))
-    theme.titled(fig, f"{under10:.0%} of students use AI less than 10 hours a week; few use it heavily",
-                 "Students per 1-hour bin of weekly GenAI use. Results for heavy users rest on fewer students.")
+    theme.titled(fig, "Students per 1-hour bin of weekly GenAI use", 
+                 f"{under10:.0%} of students use AI less than 10 hours a week; few use it heavily.")
     fig.update_xaxes(title="Weekly GenAI hours", range=[0, 40])
     fig.update_yaxes(title="Students", rangemode="tozero")
     fig.update_layout(bargap=0.08)
