@@ -84,11 +84,9 @@ def use_case_box(df: pd.DataFrame, focus: str | None = None) -> go.Figure:
             y=[use_case], q1=[row["25%"]], median=[row["50%"]], q3=[row["75%"]],
             lowerfence=[row["5%"]], upperfence=[row["95%"]], mean=[row["mean"]],
             orientation="h", name=str(use_case), marker_color=color, line=dict(color=color),
-            fillcolor=_rgba(color, 0.35), boxmean=True, showlegend=False,
-            hovertemplate=(f"<b>{use_case}</b><br>Median {row['50%']:.1f} · mean {row['mean']:.1f}"
-                           f"<br>Middle 50%: {row['25%']:.1f}–{row['75%']:.1f}"
-                           f"<br>n = {int(row['count']):,}<extra></extra>"),
+            fillcolor=_rgba(color, 0.35), boxmean=True, showlegend=False, hoverinfo="skip",
         ))
+        theme.add_box_tooltip(fig, use_case, row, horizontal=True)
     spread = q["50%"].max() - q["50%"].min()
     theme.titled(fig, 
                  "Skill retention box plots per use case",

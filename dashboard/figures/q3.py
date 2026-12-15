@@ -111,11 +111,10 @@ def policy_box(df: pd.DataFrame, measure: str = "ai_hours", focus: str | None = 
         fig.add_trace(go.Box(
             x=[policy], q1=[row["25%"]], median=[row["50%"]], q3=[row["75%"]], lowerfence=[row["5%"]],
             upperfence=[row["95%"]], mean=[row["mean"]], boxmean=True, name=str(policy), showlegend=False,
-            marker_color=c, line=dict(color=c), fillcolor=rgba(c, 0.12),
-            hovertemplate=(f"<b>{policy}</b><br>Median {row['50%']:.2f} · mean {row['mean']:.2f}"
-                           f"<br>Middle 50%: {row['25%']:.2f}–{row['75%']:.2f}<br>n = {int(row['count']):,}"
-                           "<extra></extra>"),
+            marker_color=c, line=dict(color=c), fillcolor=rgba(c, 0.12), hoverinfo="skip",
         ))
+        theme.add_box_tooltip(fig, policy, row, horizontal=False,
+                              fmt="{:+.2f}" if measure == "gpa_change" else "{:.1f}")
     med = q["50%"]
     fmt = "{:+.2f}" if measure == "gpa_change" else "{:.1f}"
     low, high = fmt.format(med.min()), fmt.format(med.max())

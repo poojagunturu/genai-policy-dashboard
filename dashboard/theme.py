@@ -109,3 +109,25 @@ def rgba(hex_color: str, alpha: float) -> str:
     h = hex_color.lstrip("#")
     r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
     return f"rgba({r},{g},{b},{alpha})"
+
+def add_box_tooltip(fig: go.Figure, category: str, stats: "pd.Series", horizontal: bool,
+                    fmt: str = "{:.1f}") -> None:
+    """Give one box a single, readable tooltip.
+
+    Plotly's own box hover shows a separate label for every statistic (min, q1, median, ...), so the
+    box itself is set to ``hoverinfo="skip"`` and an invisible bar spanning the whiskers carries one
+    combined tooltip instead. ``stats`` is a row from ``DataFrame.describe(percentiles=[.05, .25, .5,
+    .75, .95])``. Clicks on the box still work: they land on the invisible bar, which has the same
+    category as the box.
+    """
+    f = fmt.format
+    text = (f"<b>{category}</b><br>"
+            f"Median <b>{f(stats['50%'])}</b> · Mean {f(stats['mean'])}<br>"
+            f"Middle 50%: {f(stats['25%'])} to {f(stats['75%'])}<br>"
+            f"5th–95th percentile: {f(stats['5%'])} to {f(stats['95%'])}<br>"
+            f"<span style='color:{MUTED}'>n = {int(stats['count']):,} students</span><extra></extra>")
+    low, span = stats["5%"], stats["95%"] - stats["5%"]
+    position = dict(y=[category], x=[span], orientation="h") if horizontal else dict(x=[category], y=[span])
+    fig.add_trace(go.Bar(**position, base=[low], width=0.6, marker=dict(color="rgba(0,0,0,0)"),
+                         hovertemplate=text, showlegend=False, name=str(category)))
+    fig.update_layout(barmode="overlay", hoverlabel=dict(align="left"))

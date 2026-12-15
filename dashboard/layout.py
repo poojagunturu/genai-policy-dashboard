@@ -93,7 +93,7 @@ def overview() -> html.Section:
         ("All", "Filter by major, year or policy to see whether a pattern holds within a group."),
     ]
     return section(
-        "overview", "Overview", "Who is in the data, and how much do they use AI?",
+        "overview", "Overview", "In what way do students use AI and how much do they use it?",
         "Most students use AI lightly; a thin tail uses it heavily. Keep that in mind when reading results "
         "for heavy users: they rest on far fewer students.",
         "",
