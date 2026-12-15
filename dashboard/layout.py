@@ -201,8 +201,11 @@ def build(report: DataReport) -> html.Div:
         dcc.Store(id="q1-focus"),
         dcc.Store(id="q3-focus"),
         header(),
-        html.Div([tab_bar(), filter_bar()], className="sticky-top"),
-        html.Main([overview(), q1(), q2(), q3(), about(report)]),
+        html.Div(tab_bar(), className="sticky-top"),
+        html.Div([
+            html.Aside(filter_bar(), className="sidebar"),
+            html.Main([overview(), q1(), q2(), q3(), about(report)], className="content"),
+        ], className="body-grid"),
         html.Footer("Venkata Pooja Gunturu · Information Visualization (CS-GY 6313) · NYU · Fall 2026 · "
                     "Built with Python, Dash and Plotly", className="footer"),
     ], className="page")

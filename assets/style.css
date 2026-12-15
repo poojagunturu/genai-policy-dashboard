@@ -1,6 +1,6 @@
 /* Dash loads every file in assets/ automatically. */
 :root {
-  --ink: #222;
+  --ink: #202020;
   --muted: #666;
   --faint: #e6e6e6;
   --bg: #f7f7f5;
@@ -24,7 +24,7 @@ body {
 }
 
 .page {
-  max-width: 1320px;
+  max-width: 1560px;
   margin: 0 auto;
   padding: 0 24px 32px;
 }
@@ -77,36 +77,38 @@ body {
 }
 
 .filter-bar {
-  border-bottom: 1px solid var(--faint);
-  padding: 0 0 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--card);
+  border: 1px solid #ededeb;
+  border-radius: var(--radius);
+  padding: 16px;
 }
 
 .filter-list {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
   gap: 14px;
-  flex-wrap: wrap;
-  background: rgba(247, 247, 245, 0.96);
-  backdrop-filter: blur(6px);
 }
 
 .filter-title {
   font-weight: 600;
-  font-size: 13px;
-  padding-top: 9px;
+  font-size: 14px;
+  margin: 0;
 }
 
 .filter {
-  min-width: 200px;
-  flex: 1;
-  max-width: 300px;
+  width: 100%;
+}
+
+.filter-list .button {
+  width: 100%;
 }
 
 .filter-count {
   color: var(--muted);
   font-size: 13px;
-  padding-bottom: 9px;
-  /* margin-left: auto; */
 }
 
 .control-label {
@@ -323,6 +325,15 @@ body {
 
 @media (max-width: 1000px) {
 
+  .body-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    max-height: none;
+  }
+
   .grid-3,
   .grid-4,
   .kpis {
@@ -340,13 +351,13 @@ body {
 
 .chart-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.3;
 }
 
 .chart-sub {
   margin: 3px 0 0;
-  font-size: 12.5px;
+  font-size: 16px;
   color: var(--muted);
   line-height: 1.35;
 }
@@ -363,6 +374,7 @@ body {
   z-index: 20;
   background: rgba(247, 247, 245, 0.97);
   backdrop-filter: blur(6px);
+  padding-left: 274px;
 }
 
 .tabs-parent {
@@ -399,4 +411,28 @@ body {
 
 .section {
   padding-top: 24px;
+}
+
+/* ---- Two-column layout: filters on the left, tab content on the right ---- */
+.body-grid {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+.sidebar {
+  position: sticky;
+  top: 64px;                      /* just below the sticky tab bar */
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+
+.content {
+  min-width: 0;                   /* lets charts shrink to the column instead of overflowing */
+}
+
+.content > .section {
+  padding-top: 0;
 }
