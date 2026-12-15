@@ -147,15 +147,16 @@ def skill_small_multiples(df: pd.DataFrame) -> go.Figure:
         t = _trend(sub)
         c = theme.SKILL_COLORS[level]
         fig.add_trace(go.Scatter(x=everyone["x"], y=everyone["mean"], mode="lines",
-                                 line=dict(color=theme.OTHER, dash="dot", width=2), name="All students",
-                                 showlegend=(i == 1), hoverinfo="skip"), row=1, col=i)
+                                    line=dict(color=theme.OTHER, dash="dot", width=2), name="All students",
+                                    legendgroup="all", legendrank=len(levels) + 1,
+                                    showlegend=(i == 1), hoverinfo="skip"), row=1, col=i)
         fig.add_trace(go.Scatter(
             x=np.concatenate([t["x"], t["x"][::-1]]), y=np.concatenate([t["q3"], t["q1"][::-1]]),
             mode="lines", fill="toself", fillcolor=_rgba(c, 0.25), line=dict(width=0), hoverinfo="skip",
             showlegend=False), row=1, col=i)
         fig.add_trace(go.Scatter(
             x=t["x"], y=t["mean"], mode="lines+markers", line=dict(color=c, width=3), marker=dict(size=6),
-            name=level, showlegend=False, customdata=t["n"],
+            name=level, showlegend=True, legendgroup=level, legendrank=i, customdata=t["n"],
             hovertemplate=f"{level}<br>%{{x}} h/week: mean %{{y:.1f}}<br>n = %{{customdata:,}}<extra></extra>",
         ), row=1, col=i)
         fig.add_annotation(text=f"mean {sub['retention'].mean():.1f}", x=0.02, y=0.04,
@@ -163,13 +164,19 @@ def skill_small_multiples(df: pd.DataFrame) -> go.Figure:
                            showarrow=False, font=dict(color=c, size=12), xanchor="left")
     means = df.groupby("prompt_skill", observed=True)["retention"].mean()
     theme.titled(fig,
-                 f"Mean skill retention per 5-hour usage band per prompting skill level",
+                 f"Mean skill retention per 5-hour band by prompting skill level",
                  f"Advanced prompters retain more at every usage level "
-                 f"({means.get('Advanced', np.nan):.0f} vs. {means.get('Beginner', np.nan):.0f} for beginners), "
-                 f"dotted grey = all students; band = middle 50%."
+                 f"({means.get('Advanced', np.nan):.0f} vs. {means.get('Beginner', np.nan):.0f} for beginners); band = middle 50%."
+                 if means.get("Advanced", 0) > means.get("Beginner", 0)
+                 else "Prompt skill and retention, by usage level; band = middle 50%."
                 )
     fig.update_xaxes(range=[0, 40], title_text="Weekly GenAI hours")
     fig.update_yaxes(range=[0, 100])
     fig.update_yaxes(title_text="Skill retention", row=1, col=1)
-    fig.update_layout(legend=dict(y=1.0, x=1, xanchor="right"))
+    fig.update_layout(
+        legend=dict(orientation="h", x=0, xanchor="left", y=1.14, yanchor="bottom",
+                    title=dict(text="Prompt skill: ", font=dict(size=12, color=theme.MUTED)),
+                    font=dict(size=12, color=theme.INK), itemwidth=40, traceorder="normal"),
+        margin=dict(t=70),
+    )
     return fig
