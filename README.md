@@ -40,7 +40,7 @@ Options: `python app.py --data path/to/file.csv --port 8060 --debug`
   than free users among heavy users?
 * **Q3:** Click the **Strict ban** bar to highlight it, then switch the box plot to *Weekly AI hours* to
   check whether a ban lowers usage.
-* **Filters** at the top (major, year of study, policy) apply to every chart.
+* **Filters** in the left sidebar (major, year of study, policy) apply to every chart.
 
 Save every chart as a PNG for the report or slides:
 
@@ -87,7 +87,7 @@ CSV ──> data.load() ──> clean DataFrame (cached in memory)
 ```
 
 The data is loaded once at start-up. Every interaction re-filters the in-memory DataFrame and rebuilds
-only the charts in the affected section. Chart titles are written as findings and are computed from the
+only the charts in the affected section. Chart subtitles are written as findings and are computed from the
 filtered data, so they stay true when the filters change.
 
 ## Design decisions
