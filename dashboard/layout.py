@@ -27,14 +27,20 @@ def radio(id_: str, options: list[str], value: str, label: str) -> html.Div:
                        className="pills", inputClassName="pill-input", labelClassName="pill"),
     ], className="control")
 
+def hint(text: str, tag=html.P) -> html.Div:
+    """A hint line with an info icon in front of it."""
+    return tag([
+        html.Span("i", className="hint-icon", **{"aria-hidden": "true"}),
+        html.Span(text),
+    ], className="hint")
 
-def section(id_: str, kicker: str, question: str, lead: str, hint: str = "", children: list | None = None) -> html.Section:
+def section(id_: str, kicker: str, question: str, lead: str, hint_text: str = "", children: list | None = None) -> html.Section:
     return html.Section([
         html.Div([
             html.Div(kicker, className="kicker"),
             html.H2(question),
             html.P(lead, id=f"{id_}-lead", className="lead"),
-            *([html.P(hint, className="hint")] if hint else []),
+            *([hint(hint_text)] if hint_text else []),
         ], className="section-head"),
         *(children or []),
     ], id=id_, className="section")
@@ -81,7 +87,7 @@ def filter_bar() -> html.Div:
             html.Button("Reset all", id="reset", n_clicks=0, className="button"),
             html.Span(id="filter-count", className="filter-count"),
         ], className="filter-list"),
-        html.Span("Filters apply to every chart.", className="hint")
+        hint("Filters apply to every chart.", tag=html.Div),
     ], className="filter-bar")
 
 

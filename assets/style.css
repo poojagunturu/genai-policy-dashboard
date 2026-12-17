@@ -169,11 +169,29 @@ body {
 }
 
 .hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   color: var(--muted);
   font-size: 13px;
   padding: 5px 0 5px 10px;
-  border-left: 4px solid var(--muted);
+  /* border-left: 4px solid var(--muted); */
   background-color: var(--card);
+}
+
+.hint-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 500;
+  color: #ababab;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;               /* centres the icon on the first line of text */
+  border: 1.5px solid #ababab;
+  border-radius: 50%;
+  text-align: center;
 }
 
 .controls {
