@@ -456,6 +456,7 @@ body {
 
 .content {
   min-width: 0;                   /* lets charts shrink to the column instead of overflowing */
+  min-height: 60vh;
 }
 
 .content > .section {
